@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f6f8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="登園チェック">
+<title>登園チェック</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<script src="xlsx.full.min.js"></script>
+<style>
+/* レイアウト: 保育園の連絡帳のようなやわらかい見た目。クラスごとに色分けしたカード、名前の頭文字の丸、下に必要人数のバッジ */
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --fg:#3b3a4a; --muted:#8a8898; --line:#e4e9f2;
+  --in:#3fae8c; --in-ink:#ffffff; --off:#e8788a; --off-soft:#fdeef1; --shadow:0 1px 3px rgba(60,70,90,.12);
+  --c0:#ffb38a; --c0s:#fff1e8; --c1:#f6c445; --c1s:#fff7dc; --c2:#7ccf8a; --c2s:#eaf8ec;
+  --c3:#6db8ef; --c3s:#e7f4fd; --c4:#a99bf0; --c4s:#f0edfd; --c5:#f497bd; --c5s:#fdeef5;
+  --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
+  --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
+  --c0s:#3a2c25; --c1s:#3a3320; --c2s:#243527; --c3s:#21313f; --c4s:#2c2a42; --c5s:#3b2834; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
+  --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
+  --c0s:#3a2c25; --c1s:#3a3320; --c2s:#243527; --c3s:#21313f; --c4s:#2c2a42; --c5s:#3b2834; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--round);font-weight:500;font-size:16px;line-height:1.55}
+.wrap{max-width:600px;margin:0 auto;padding-block:14px 130px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+button{font:inherit;cursor:pointer;color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px}
+.top svg{flex:none;width:56px;height:56px}
+h1{font-size:1.3rem;margin:0 0 2px;font-weight:900;letter-spacing:.03em}
+.pick{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+.pick select{font:inherit;font-weight:700;color:var(--fg);background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:3px 12px}
+.first{display:block;text-align:center;background:var(--in);color:var(--in-ink);font-weight:900;border-radius:99px;padding:14px;cursor:pointer}
+.hint{margin:0;font-size:.85rem;color:var(--muted)}
+.cls{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.age{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-weight:900;background:var(--cs);gap:8px;flex-wrap:wrap}
+.age .tag{display:inline-flex;align-items:center;gap:8px}
+.age .tag svg{width:30px;height:30px;flex:none}
+.age .tag small{font-weight:700;color:var(--muted);font-size:.85rem}
+.age span.cnt{font-weight:700;font-size:.85rem;color:var(--fg);background:var(--panel);border-radius:99px;padding:1px 10px}
+.row{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 12px;border-top:2px dotted var(--line)}
+.row:first-of-type{border-top:none}
+.ava{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cs);border:2px solid var(--c)}
+.ava svg{width:24px;height:24px}
+.row.off .ava{filter:grayscale(1);opacity:.5}
+.row .name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.row.off{background:var(--off-soft)}
+.row.off .row.off .name{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--off)}
+.box{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 0;width:72px;font-size:.88rem;font-weight:900;color:var(--muted);box-shadow:0 2px 0 var(--line);transition:transform .1s}
+.box:active{transform:translateY(2px);box-shadow:none}
+.box.on[data-s=off]{background:var(--off);border-color:var(--off);color:var(--panel);box-shadow:none}
+.a0{--c:var(--c0);--cs:var(--c0s)} .a1{--c:var(--c1);--cs:var(--c1s)} .a2{--c:var(--c2);--cs:var(--c2s)}
+.a3{--c:var(--c3);--cs:var(--c3s)} .a4{--c:var(--c4);--cs:var(--c4s)} .a5{--c:var(--c5);--cs:var(--c5s)}
+.calc{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.calc h2{margin:0;font-size:1.1rem;font-weight:900}
+.calc label{font-size:.92rem;display:flex;align-items:center;gap:8px}
+.calc input[type=checkbox]{width:22px;height:22px;accent-color:var(--in)}
+pre{font-family:var(--round);font-weight:700;font-size:1.02rem;line-height:1.8;background:var(--bg);border-radius:14px;padding:10px 14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--panel);box-shadow:0 -3px 0 rgba(120,140,180,.12);border-radius:22px 22px 0 0;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.foot-in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.need{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.9rem;white-space:nowrap}
+.need b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--c1s);border:3px solid var(--c1);font-size:1.7rem;font-weight:900;color:var(--fg)}
+.copy{flex:1;border:none;border-radius:99px;background:var(--in);color:var(--in-ink);font-weight:900;font-size:1.05rem;padding:14px;box-shadow:0 4px 0 rgba(30,110,85,.35)}
+.copy:active{transform:translateY(3px);box-shadow:none}
+.msg{font-size:.88rem;color:var(--in);font-weight:700;min-height:1.2em;text-align:center}
+details{background:var(--panel);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-size:.9rem;color:var(--muted);font-weight:700}
+.set{display:flex;flex-direction:column;gap:10px;padding-top:10px;font-size:.9rem}
+.set label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.set select{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:3px 10px}
+.set button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;align-self:flex-start;font-weight:700}
+/* 見た目の切り替え */
+.top{justify-content:space-between;flex-wrap:wrap}
+.look{display:inline-flex;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.look button{border:none;background:none;padding:4px 12px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.look button.on{background:var(--in);color:var(--in-ink)}
+/* シンプル版：絵なし・色なし・角を控えめに */
+body.plain{--round:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+body.plain .cls{--c:var(--line);--cs:var(--bg)}
+body.plain .ava,body.plain .age .tag svg,body.plain .age .tag small{display:none}
+body.plain .cls,body.plain .calc,body.plain details{border-radius:10px;box-shadow:none;border:1px solid var(--line)}
+body.plain .row{border-top-style:solid;border-top-width:1px}
+body.plain .box,body.plain .look,body.plain .pick select,body.plain .set select,body.plain .set button{border-radius:8px}
+body.plain .box{box-shadow:none}
+body.plain .copy{border-radius:10px;box-shadow:none}
+body.plain .foot{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+body.plain .need b{border-radius:10px;background:var(--bg);border:1px solid var(--line);width:54px;height:54px}
+body.plain h1{letter-spacing:0}
+body.plain .first{border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>きょうの登園チェック</h1>
+      <label class="pick">名簿 <select id="pick"></select></label>
+    </div>
+    <span class="look" role="group" aria-label="見た目"><button id="look-cute">かわいい</button><button id="look-plain">シンプル</button></span>
+  </div>
+  <p class="hint" id="hint"></p>
+  <label class="first" id="first">園児名簿(.xlsx)を読み込む<input type="file" id="file2" accept=".xlsx,.xls" hidden></label>
+
+  <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <section class="calc">
+    <h2>けいさん</h2>
+    <pre id="report"></pre>
+    <label><input type="checkbox" id="care"> 要配慮児がいる（+1）</label>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <details id="settings">
+    <summary>設定（名簿の更新・小規模・リセット）</summary>
+    <div class="set">
+      <label>名簿(.xlsx)を読み込み直す <input type="file" id="file" accept=".xlsx,.xls"></label>
+      <span class="hint" id="src"></span>
+      <label><input type="checkbox" id="small"> 小規模保育園（1・2歳児は6人で1人）</label>
+      <button id="reset">休みを全部消す（全員登園に戻す）</button>
+      <span class="hint">日付が変わるとチェックは自動で消えます。</span>
+    </div>
+  </details>
+</div>
+
+<div class="foot">
+  <div class="foot-in">
+    <span class="need">必要人数<b id="need">0</b></span>
+    <button class="copy" id="copy">Slack用にコピー</button>
+  </div>
+</div>
+
+<script>
+// ===== 計算（整数演算。150 は 3,5,6,15,25 の最小公倍数なので誤差が出ない） =====
+const L = 150;
+function calc(c, small, care){
+  const groups = [
+    {label:"0歳児", n:c[0], ratio:3},
+    {label:"1.2歳児", n:c[1]+c[2], ratio:small ? 6 : 5},
+    {label:"3歳児", n:c[3], ratio:15},
+    {label:"4.5歳児", n:c[4]+c[5], ratio:25},
+  ];
+  let units = 0, tenths = 0;
+  for (const g of groups){
+    units += g.n * (L / g.ratio);              // 正確な値
+    g.tenths = Math.floor(g.n * 10 / g.ratio); // 表示用（小数第1位で切り捨て）
+    tenths += g.tenths;
+  }
+  const base = Math.floor((units + L - 1) / L); // 切り上げ
+  return {groups, tenths, required: base + (care ? 1 : 0), care};
+}
+const fmt = t => Math.floor(t/10) + "." + (t%10);
+function report(time, r){
+  const lines = time ? [time] : [];
+  for (const g of r.groups) lines.push(`${g.label} ${g.n}÷${g.ratio}=${fmt(g.tenths)}`);
+  lines.push(r.groups.map(g => fmt(g.tenths)).join("+") + "=" + fmt(r.tenths) + (r.care ? "+1(要配慮)" : "") + ` → 必要人数：${r.required}`);
+  return lines.join("\n");
+}
+
+// ===== 状態（名簿・チェックはこの端末に保存） =====
+const today = () => new Date().toLocaleDateString("ja-JP");
+// 園児名簿（最初に読み込んだ名簿はこの端末に保存される）
+let ROSTER = {};
+const fromRoster = name => ROSTER[name].map(([age, n]) => ({name:n, age}));
+let st = {kids:[], sample:true, src:"", rosters:{}, small:false, mark:{}, care:false, time:"16:00", day:today()};
+const KEY = "hoikuen-staff-v4";
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.kids) st = Object.assign(st, s); } catch(e){}
+if (st.rosters) ROSTER = st.rosters;
+if (st.day !== today()){ st.mark = {}; st.care = false; st.day = today(); } // 日付が変わったらチェックを消す
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+
+const $ = id => document.getElementById(id);
+const AGE = ["0歳児","1歳児","2歳児","3歳児","4歳児","5歳児"];
+const CLS = ["すみれ","りす","うさぎ","ひつじ","パンダ","くま"];
+// クラスの絵（すみれ・りす・うさぎ・ひつじ・パンダ・くま）
+const ICON = ["<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#9b7fd6\"><circle cx=\"16\" cy=\"9\" r=\"6\"/><circle cx=\"23\" cy=\"14\" r=\"6\"/><circle cx=\"20.5\" cy=\"22.5\" r=\"6\"/><circle cx=\"11.5\" cy=\"22.5\" r=\"6\"/><circle cx=\"9\" cy=\"14\" r=\"6\"/></g><circle cx=\"16\" cy=\"17\" r=\"3.5\" fill=\"#f6c445\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M22 28c7-2 9-10 5-15-2-2-5-1-5 2 0 3 3 3 2 6-1 2-3 3-5 3z\" fill=\"#b9773f\"/><path d=\"M8 8l2-6 4 5zM24 8l-2-6-4 5z\" fill=\"#c9884f\"/><ellipse cx=\"16\" cy=\"16\" rx=\"10\" ry=\"9\" fill=\"#c9884f\"/><ellipse cx=\"16\" cy=\"19.5\" rx=\"5\" ry=\"4\" fill=\"#f3dcc0\"/><circle cx=\"12\" cy=\"14\" r=\"1.6\" fill=\"#3b2a20\"/><circle cx=\"20\" cy=\"14\" r=\"1.6\" fill=\"#3b2a20\"/><circle cx=\"16\" cy=\"18\" r=\"1.2\" fill=\"#3b2a20\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#fff\" stroke=\"#c9b7bd\" stroke-width=\"1.2\"><ellipse cx=\"11\" cy=\"8\" rx=\"3.2\" ry=\"7.5\"/><ellipse cx=\"21\" cy=\"8\" rx=\"3.2\" ry=\"7.5\"/><circle cx=\"16\" cy=\"20\" r=\"10\"/></g><ellipse cx=\"11\" cy=\"8\" rx=\"1.5\" ry=\"5\" fill=\"#f6b8c8\"/><ellipse cx=\"21\" cy=\"8\" rx=\"1.5\" ry=\"5\" fill=\"#f6b8c8\"/><circle cx=\"12\" cy=\"19\" r=\"1.6\" fill=\"#3b3a4a\"/><circle cx=\"20\" cy=\"19\" r=\"1.6\" fill=\"#3b3a4a\"/><circle cx=\"16\" cy=\"22.5\" r=\"1.2\" fill=\"#e8788a\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#fffaf0\" stroke=\"#d8cdb8\" stroke-width=\"1.2\"><circle cx=\"9\" cy=\"11\" r=\"5\"/><circle cx=\"16\" cy=\"8\" r=\"5\"/><circle cx=\"23\" cy=\"11\" r=\"5\"/><circle cx=\"7\" cy=\"18\" r=\"5\"/><circle cx=\"25\" cy=\"18\" r=\"5\"/><circle cx=\"11\" cy=\"24\" r=\"5\"/><circle cx=\"21\" cy=\"24\" r=\"5\"/></g><ellipse cx=\"16\" cy=\"18\" rx=\"6.5\" ry=\"7.5\" fill=\"#6b5a4e\"/><circle cx=\"13.5\" cy=\"17\" r=\"1.4\" fill=\"#fff\"/><circle cx=\"18.5\" cy=\"17\" r=\"1.4\" fill=\"#fff\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"7.5\" cy=\"8\" r=\"4.5\" fill=\"#2f2f38\"/><circle cx=\"24.5\" cy=\"8\" r=\"4.5\" fill=\"#2f2f38\"/><circle cx=\"16\" cy=\"17\" r=\"12\" fill=\"#fff\" stroke=\"#bfc3cc\" stroke-width=\"1.2\"/><ellipse cx=\"11\" cy=\"16\" rx=\"3.4\" ry=\"4.2\" transform=\"rotate(-25 11 16)\" fill=\"#2f2f38\"/><ellipse cx=\"21\" cy=\"16\" rx=\"3.4\" ry=\"4.2\" transform=\"rotate(25 21 16)\" fill=\"#2f2f38\"/><circle cx=\"11.5\" cy=\"15.5\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15.5\" r=\"1.1\" fill=\"#fff\"/><ellipse cx=\"16\" cy=\"21.5\" rx=\"2\" ry=\"1.4\" fill=\"#2f2f38\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"7.5\" cy=\"8.5\" r=\"4.5\" fill=\"#9a6a45\"/><circle cx=\"24.5\" cy=\"8.5\" r=\"4.5\" fill=\"#9a6a45\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"2.2\" fill=\"#d9a77d\"/><circle cx=\"24.5\" cy=\"8.5\" r=\"2.2\" fill=\"#d9a77d\"/><circle cx=\"16\" cy=\"17\" r=\"12\" fill=\"#9a6a45\"/><ellipse cx=\"16\" cy=\"21\" rx=\"5.5\" ry=\"4.2\" fill=\"#e8c9a6\"/><circle cx=\"11.5\" cy=\"15\" r=\"1.6\" fill=\"#2f241c\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.6\" fill=\"#2f241c\"/><ellipse cx=\"16\" cy=\"19.5\" rx=\"2\" ry=\"1.4\" fill=\"#2f241c\"/></svg>"];
+const BOX = [["off","休み"]];
+
+function draw(){
+  // 名前の一覧（1人1行）
+  let h = "";
+  for (let a = 0; a <= 5; a++){
+    const list = st.kids.map((k, i) => [k, i]).filter(([k]) => k.age === a);
+    if (!list.length) continue;
+    const here = list.filter(([, i]) => st.mark[i] !== "off").length;
+    h += `<section class="cls a${a}"><div class="age"><span class="tag">${ICON[a]}${AGE[a]}<small>${CLS[a]}</small></span><span class="cnt">登園 ${here}人・休み ${list.length - here}人</span></div>`;
+    for (const [k, i] of list){
+      const m = st.mark[i] || "";
+      h += `<div class="row ${m==="off"?"off":""}"><span class="ava">${ICON[a]}</span><span class="name">${esc(k.name)}</span>` +
+        BOX.map(([s, t]) => `<button class="box ${m===s?"on":""}" data-i="${i}" data-s="${s}">${t}</button>`).join("") + `</div>`;
+    }
+    h += `</section>`;
+  }
+  $("list").innerHTML = h;
+  // 休みでない子は全員登園として数える（自動）
+  const c = [0,0,0,0,0,0];
+  st.kids.forEach((k, i) => { if (st.mark[i] !== "off") c[k.age]++; });
+  const r = calc(c, st.small, st.care);
+  $("report").textContent = report("", r);
+  $("need").textContent = r.required;
+  $("care").checked = st.care; $("small").checked = st.small;
+  document.body.classList.toggle("plain", st.look === "plain");
+  $("look-cute").classList.toggle("on", st.look !== "plain"); $("look-plain").classList.toggle("on", st.look === "plain");
+  const done = Object.values(st.mark).filter(m => m === "off").length;
+  $("hint").textContent = st.sample
+    ? "はじめに、下のボタンから園児名簿(.xlsx)を選んでください。一度読み込めば、このスマホが覚えています。"
+    : `休みの子だけ「休み」を押してください。ほかの子は登園として自動で計算します（休み ${done}人 / 登園 ${st.kids.length - done}人）`;
+  $("src").textContent = `いまの名簿：${st.src}（${st.kids.length}人）`;
+  $("first").hidden = !st.sample; $("pick").parentElement.hidden = st.sample;
+  const names = Object.keys(ROSTER); if (st.src && !names.includes(st.src)) names.push(st.src);
+  $("pick").innerHTML = names.map(n => `<option ${n===st.src?"selected":""}>${esc(n)}</option>`).join("");
+  save();
+}
+
+// もう一度押すとチェックが外れる
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-s]"); if (!b) return;
+  const i = +b.dataset.i;
+  if (st.mark[i] === b.dataset.s) delete st.mark[i]; else st.mark[i] = b.dataset.s;
+  draw();
+});
+$("pick").addEventListener("change", e => { const n = e.target.value; if (ROSTER[n]){ st.kids = fromRoster(n); st.src = n; st.mark = {}; draw(); } });
+$("look-cute").addEventListener("click", () => { st.look = "cute"; draw(); });
+$("look-plain").addEventListener("click", () => { st.look = "plain"; draw(); });
+$("care").addEventListener("change", e => { st.care = e.target.checked; draw(); });
+$("small").addEventListener("change", e => { st.small = e.target.checked; draw(); });
+$("reset").addEventListener("click", () => { st.mark = {}; st.care = false; draw(); say("全員登園に戻しました"); });
+
+// ===== コピー =====
+$("copy").addEventListener("click", () => {
+  const text = $("report").textContent;
+  const fail = () => { const r = document.createRange(); r.selectNodeContents($("report")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("report").scrollIntoView({block:"center"}); say("自動でコピーできませんでした。選択した文字をコピーしてください"); };
+  try { navigator.clipboard.writeText(text).then(() => say("コピーしました。Slackに貼り付けてください"), fail); } catch(e){ fail(); }
+});
+let tm; function say(m){ $("msg").textContent = m; clearTimeout(tm); tm = setTimeout(() => $("msg").textContent = "", 3500); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ===== 名簿の読み込み（「n歳児」の見出しの2列右に名前が縦に並ぶ形） =====
+let book = null;
+function parseSheet(ws){
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, blank:false, defval:null, raw:true});
+  const isHead = v => typeof v === "string" && /^\s*[0-5]\s*歳児\s*$/.test(v);
+  const kids = [];
+  rows.forEach((row, r) => (row || []).forEach((v, c) => {
+    if (!isHead(v)) return;
+    let age = +v.trim()[0];
+    for (let i = r; i < rows.length; i++){
+      const rr = rows[i] || [];
+      if (i > r && isHead(rr[c])) break;
+      const name = rr[c + 2];
+      if (name == null || String(name).trim() === "") break;
+      if (i > r && rr[c + 1] === 1 && age < 5) age++; // 見出しなしで番号が1に戻ったら次の年齢
+      kids.push({name: String(name).replace(/\u3000/g, " ").trim(), age});
+    }
+  }));
+  return kids;
+}
+function loadBook(){
+  ROSTER = {};
+  for (const n of book.SheetNames){
+    const kids = parseSheet(book.Sheets[n]);
+    if (kids.length) ROSTER[n.replace(/\u3000/g, " ")] = kids.map(k => [k.age, k.name]);
+  }
+  st.rosters = ROSTER;
+  const names = Object.keys(ROSTER);
+  if (!names.length){ say("「〇歳児」の見出しがある名簿が見つかりませんでした"); return; }
+  const first = names.includes("R8 本園分園") ? "R8 本園分園" : names[0];
+  st.kids = fromRoster(first); st.src = first; st.sample = false; st.mark = {};
+  draw(); window.scrollTo({top:0}); say(`名簿を読み込みました（${first}：${st.kids.length}人）`);
+}
+function loadSheet(name){
+  const kids = parseSheet(book.Sheets[name]);
+  if (!kids.length){ say(`「${name}」に「〇歳児」の見出しが見つかりませんでした`); return; }
+  st.kids = kids; st.sample = false; st.src = name.replace(/\u3000/g, " "); st.mark = {};
+  draw(); window.scrollTo({top:0}); say(`${kids.length}人を読み込みました`);
+}
+async function onFile(e){
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    book = XLSX.read(await f.arrayBuffer(), {type:"array"});
+    loadBook();
+  } catch(err){ say("読み込めませんでした。Excel形式(.xlsx)の名簿を選んでください"); }
+}
+$("file").addEventListener("change", onFile);
+$("file2").addEventListener("change", onFile);
+
+draw();
+// オフラインでも開けるように（ネットにつながっていなくても使える）
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
