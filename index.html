@@ -18,18 +18,18 @@
 :root{
   --bg:#f4f6f8; --panel:#ffffff; --fg:#3b3a4a; --muted:#8a8898; --line:#e4e9f2;
   --in:#3fae8c; --in-ink:#ffffff; --off:#e8788a; --off-soft:#fdeef1; --shadow:0 1px 3px rgba(60,70,90,.12);
-  --c0:#ffb38a; --c0s:#fff1e8; --c1:#f6c445; --c1s:#fff7dc; --c2:#7ccf8a; --c2s:#eaf8ec;
-  --c3:#6db8ef; --c3s:#e7f4fd; --c4:#a99bf0; --c4s:#f0edfd; --c5:#f497bd; --c5s:#fdeef5;
+  --ns:#fff7dc; --c0:#6db8ef; --c0s:#e7f4fd; --c1:#c4506a; --c1s:#fbe9ed; --c2:#f497bd; --c2s:#fdeef5;
+  --c3:#ffb38a; --c3s:#fff1e8; --c4:#a99bf0; --c4s:#f0edfd; --c5:#7ccf8a; --c5s:#eaf8ec;
   --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
   --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
-  --c0s:#3a2c25; --c1s:#3a3320; --c2s:#243527; --c3s:#21313f; --c4s:#2c2a42; --c5s:#3b2834; color-scheme:dark}}
+  --ns:#3a3320; --c0s:#21313f; --c1s:#3a2228; --c2s:#3b2834; --c3s:#3a2c25; --c4s:#2c2a42; --c5s:#243527; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
   --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
-  --c0s:#3a2c25; --c1s:#3a3320; --c2s:#243527; --c3s:#21313f; --c4s:#2c2a42; --c5s:#3b2834; color-scheme:dark}
+  --ns:#3a3320; --c0s:#21313f; --c1s:#3a2228; --c2s:#3b2834; --c3s:#3a2c25; --c4s:#2c2a42; --c5s:#243527; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -71,7 +71,7 @@ pre{font-family:var(--round);font-weight:700;font-size:1.02rem;line-height:1.8;b
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--panel);box-shadow:0 -3px 0 rgba(120,140,180,.12);border-radius:22px 22px 0 0;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .foot-in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .need{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.9rem;white-space:nowrap}
-.need b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--c1s);border:3px solid var(--c1);font-size:1.7rem;font-weight:900;color:var(--fg)}
+.need b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--ns);border:3px solid #f6c445;font-size:1.7rem;font-weight:900;color:var(--fg)}
 .copy{flex:1;border:none;border-radius:99px;background:var(--in);color:var(--in-ink);font-weight:900;font-size:1.05rem;padding:14px;box-shadow:0 4px 0 rgba(30,110,85,.35)}
 .copy:active{transform:translateY(3px);box-shadow:none}
 .msg{font-size:.88rem;color:var(--in);font-weight:700;min-height:1.2em;text-align:center}
@@ -81,11 +81,24 @@ summary{cursor:pointer;font-size:.9rem;color:var(--muted);font-weight:700}
 .set label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .set select{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:3px 10px}
 .set button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;align-self:flex-start;font-weight:700}
+/* 名簿の編集 */
+.editbtn{align-self:flex-start;border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 16px;font-size:.88rem;font-weight:700;color:var(--fg)}
+.editbtn.on{background:var(--fg);border-color:var(--fg);color:var(--panel)}
+.editbox{background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.edit-title{margin:0;font-weight:900}
+.edit-row{display:flex;gap:8px;flex-wrap:wrap}
+.edit-row input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.edit-row select,.row select{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:4px 6px}
+.addbtn{border:none;border-radius:10px;background:var(--in);color:var(--in-ink);font-weight:900;padding:6px 16px}
+.del{border:2px solid var(--off);background:var(--panel);color:var(--off);border-radius:99px;padding:4px 10px;font-size:.85rem;font-weight:900}
+.del.sure{background:var(--off);color:var(--panel)}
+body.plain .editbtn,body.plain .editbox,body.plain .addbtn,body.plain .del{border-radius:8px}
 /* 見た目の切り替え */
 .top{justify-content:space-between;flex-wrap:wrap}
 .look{display:inline-flex;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .look button{border:none;background:none;padding:4px 12px;font-size:.82rem;font-weight:700;color:var(--muted)}
 .look button.on{background:var(--in);color:var(--in-ink)}
+body.noclass .age .tag small{display:none} /* 美郷台以外はクラス名なし */
 /* シンプル版：絵なし・色なし・角を控えめに */
 body.plain{--round:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 body.plain .cls{--c:var(--line);--cs:var(--bg)}
@@ -112,6 +125,17 @@ body.plain .first{border-radius:10px}
   </div>
   <p class="hint" id="hint"></p>
   <label class="first" id="first">園児名簿(.xlsx)を読み込む<input type="file" id="file2" accept=".xlsx,.xls" hidden></label>
+
+  <button class="editbtn" id="edit">名簿を編集（入園・退園・進級）</button>
+  <div class="editbox" id="editbox" hidden>
+    <p class="edit-title">新しく入った子を追加</p>
+    <div class="edit-row">
+      <input type="text" id="new-name" placeholder="名前（例：山田 はると）" autocomplete="off">
+      <select id="new-age"><option value="0">0歳児</option><option value="1">1歳児</option><option value="2">2歳児</option><option value="3">3歳児</option><option value="4">4歳児</option><option value="5">5歳児</option></select>
+      <button class="addbtn" id="add">追加</button>
+    </div>
+    <p class="hint">やめた子は「削除」、クラスが変わる子は年齢を選び直してください。終わったら上の「編集を終わる」を押します。</p>
+  </div>
 
   <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
 
@@ -177,6 +201,7 @@ let st = {kids:[], sample:true, src:"", rosters:{}, small:false, mark:{}, care:f
 const KEY = "hoikuen-staff-v4";
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.kids) st = Object.assign(st, s); } catch(e){}
 if (st.rosters) ROSTER = st.rosters;
+if (st.misato === undefined) st.misato = !st.sample && st.kids.length > 0; // これまで使っていた端末は美郷台の名簿
 if (st.day !== today()){ st.mark = {}; st.care = false; st.day = today(); } // 日付が変わったらチェックを消す
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
 
@@ -185,6 +210,9 @@ const AGE = ["0歳児","1歳児","2歳児","3歳児","4歳児","5歳児"];
 const CLS = ["すみれ","りす","うさぎ","ひつじ","パンダ","くま"];
 // クラスの絵（すみれ・りす・うさぎ・ひつじ・パンダ・くま）
 const ICON = ["<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#9b7fd6\"><circle cx=\"16\" cy=\"9\" r=\"6\"/><circle cx=\"23\" cy=\"14\" r=\"6\"/><circle cx=\"20.5\" cy=\"22.5\" r=\"6\"/><circle cx=\"11.5\" cy=\"22.5\" r=\"6\"/><circle cx=\"9\" cy=\"14\" r=\"6\"/></g><circle cx=\"16\" cy=\"17\" r=\"3.5\" fill=\"#f6c445\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M22 28c7-2 9-10 5-15-2-2-5-1-5 2 0 3 3 3 2 6-1 2-3 3-5 3z\" fill=\"#b9773f\"/><path d=\"M8 8l2-6 4 5zM24 8l-2-6-4 5z\" fill=\"#c9884f\"/><ellipse cx=\"16\" cy=\"16\" rx=\"10\" ry=\"9\" fill=\"#c9884f\"/><ellipse cx=\"16\" cy=\"19.5\" rx=\"5\" ry=\"4\" fill=\"#f3dcc0\"/><circle cx=\"12\" cy=\"14\" r=\"1.6\" fill=\"#3b2a20\"/><circle cx=\"20\" cy=\"14\" r=\"1.6\" fill=\"#3b2a20\"/><circle cx=\"16\" cy=\"18\" r=\"1.2\" fill=\"#3b2a20\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#fff\" stroke=\"#c9b7bd\" stroke-width=\"1.2\"><ellipse cx=\"11\" cy=\"8\" rx=\"3.2\" ry=\"7.5\"/><ellipse cx=\"21\" cy=\"8\" rx=\"3.2\" ry=\"7.5\"/><circle cx=\"16\" cy=\"20\" r=\"10\"/></g><ellipse cx=\"11\" cy=\"8\" rx=\"1.5\" ry=\"5\" fill=\"#f6b8c8\"/><ellipse cx=\"21\" cy=\"8\" rx=\"1.5\" ry=\"5\" fill=\"#f6b8c8\"/><circle cx=\"12\" cy=\"19\" r=\"1.6\" fill=\"#3b3a4a\"/><circle cx=\"20\" cy=\"19\" r=\"1.6\" fill=\"#3b3a4a\"/><circle cx=\"16\" cy=\"22.5\" r=\"1.2\" fill=\"#e8788a\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g fill=\"#fffaf0\" stroke=\"#d8cdb8\" stroke-width=\"1.2\"><circle cx=\"9\" cy=\"11\" r=\"5\"/><circle cx=\"16\" cy=\"8\" r=\"5\"/><circle cx=\"23\" cy=\"11\" r=\"5\"/><circle cx=\"7\" cy=\"18\" r=\"5\"/><circle cx=\"25\" cy=\"18\" r=\"5\"/><circle cx=\"11\" cy=\"24\" r=\"5\"/><circle cx=\"21\" cy=\"24\" r=\"5\"/></g><ellipse cx=\"16\" cy=\"18\" rx=\"6.5\" ry=\"7.5\" fill=\"#6b5a4e\"/><circle cx=\"13.5\" cy=\"17\" r=\"1.4\" fill=\"#fff\"/><circle cx=\"18.5\" cy=\"17\" r=\"1.4\" fill=\"#fff\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"7.5\" cy=\"8\" r=\"4.5\" fill=\"#2f2f38\"/><circle cx=\"24.5\" cy=\"8\" r=\"4.5\" fill=\"#2f2f38\"/><circle cx=\"16\" cy=\"17\" r=\"12\" fill=\"#fff\" stroke=\"#bfc3cc\" stroke-width=\"1.2\"/><ellipse cx=\"11\" cy=\"16\" rx=\"3.4\" ry=\"4.2\" transform=\"rotate(-25 11 16)\" fill=\"#2f2f38\"/><ellipse cx=\"21\" cy=\"16\" rx=\"3.4\" ry=\"4.2\" transform=\"rotate(25 21 16)\" fill=\"#2f2f38\"/><circle cx=\"11.5\" cy=\"15.5\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15.5\" r=\"1.1\" fill=\"#fff\"/><ellipse cx=\"16\" cy=\"21.5\" rx=\"2\" ry=\"1.4\" fill=\"#2f2f38\"/></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"7.5\" cy=\"8.5\" r=\"4.5\" fill=\"#9a6a45\"/><circle cx=\"24.5\" cy=\"8.5\" r=\"4.5\" fill=\"#9a6a45\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"2.2\" fill=\"#d9a77d\"/><circle cx=\"24.5\" cy=\"8.5\" r=\"2.2\" fill=\"#d9a77d\"/><circle cx=\"16\" cy=\"17\" r=\"12\" fill=\"#9a6a45\"/><ellipse cx=\"16\" cy=\"21\" rx=\"5.5\" ry=\"4.2\" fill=\"#e8c9a6\"/><circle cx=\"11.5\" cy=\"15\" r=\"1.6\" fill=\"#2f241c\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.6\" fill=\"#2f241c\"/><ellipse cx=\"16\" cy=\"19.5\" rx=\"2\" ry=\"1.4\" fill=\"#2f241c\"/></svg>"];
+// 美郷台以外の園はクラスの動物の代わりにクレヨン（0青・1えんじ・2ピンク・3オレンジ・4紫・5みどり）
+const CRAYON = ["<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#3a8fe0\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#3a8fe0\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#3a8fe0\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#3a8fe0\"/></g></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#a8324e\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#a8324e\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#a8324e\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#a8324e\"/></g></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#ec6fa5\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#ec6fa5\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#ec6fa5\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#ec6fa5\"/></g></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#f58b4c\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#f58b4c\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#f58b4c\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#f58b4c\"/></g></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#8a76e6\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#8a76e6\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#8a76e6\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#8a76e6\"/></g></svg>", "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g transform=\"rotate(-40 16 16)\"><path d=\"M2.5 16 8 12.3v7.4z\" fill=\"#4cb85f\"/><rect x=\"8\" y=\"12.3\" width=\"21.5\" height=\"7.4\" rx=\"1.6\" fill=\"#4cb85f\"/><rect x=\"12\" y=\"12.3\" width=\"13\" height=\"7.4\" fill=\"#fff\" opacity=\".55\"/><rect x=\"13.6\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#4cb85f\"/><rect x=\"21.9\" y=\"12.3\" width=\"1.5\" height=\"7.4\" fill=\"#4cb85f\"/></g></svg>"];
+const ico = a => (st.misato ? ICON : CRAYON)[a];
 const BOX = [["off","休み"]];
 
 function draw(){
@@ -194,15 +222,21 @@ function draw(){
     const list = st.kids.map((k, i) => [k, i]).filter(([k]) => k.age === a);
     if (!list.length) continue;
     const here = list.filter(([, i]) => st.mark[i] !== "off").length;
-    h += `<section class="cls a${a}"><div class="age"><span class="tag">${ICON[a]}${AGE[a]}<small>${CLS[a]}</small></span><span class="cnt">登園 ${here}人・休み ${list.length - here}人</span></div>`;
+    h += `<section class="cls a${a}"><div class="age"><span class="tag">${ico(a)}${AGE[a]}<small>${CLS[a]}</small></span><span class="cnt">登園 ${here}人・休み ${list.length - here}人</span></div>`;
     for (const [k, i] of list){
       const m = st.mark[i] || "";
-      h += `<div class="row ${m==="off"?"off":""}"><span class="ava">${ICON[a]}</span><span class="name">${esc(k.name)}</span>` +
-        BOX.map(([s, t]) => `<button class="box ${m===s?"on":""}" data-i="${i}" data-s="${s}">${t}</button>`).join("") + `</div>`;
+      h += `<div class="row ${m==="off"?"off":""}"><span class="ava">${ico(a)}</span><span class="name">${esc(k.name)}</span>` +
+        (editing
+          ? `<select data-age-of="${i}" aria-label="年齢">${AGE.map((t, n) => `<option value="${n}" ${n===k.age?"selected":""}>${t}</option>`).join("")}</select>` +
+            `<button class="del ${pendingDel===i?"sure":""}" data-del="${i}">${pendingDel===i?"本当に削除":"削除"}</button>`
+          : BOX.map(([s, t]) => `<button class="box ${m===s?"on":""}" data-i="${i}" data-s="${s}">${t}</button>`).join("")) + `</div>`;
     }
     h += `</section>`;
   }
   $("list").innerHTML = h;
+  $("edit").hidden = st.sample; $("editbox").hidden = !editing || st.sample;
+  $("edit").textContent = editing ? "編集を終わる" : "名簿を編集（入園・退園・進級）";
+  $("edit").classList.toggle("on", editing);
   // 休みでない子は全員登園として数える（自動）
   const c = [0,0,0,0,0,0];
   st.kids.forEach((k, i) => { if (st.mark[i] !== "off") c[k.age]++; });
@@ -210,8 +244,11 @@ function draw(){
   $("report").textContent = report("", r);
   $("need").textContent = r.required;
   $("care").checked = st.care; $("small").checked = st.small;
-  document.body.classList.toggle("plain", st.look === "plain");
-  $("look-cute").classList.toggle("on", st.look !== "plain"); $("look-plain").classList.toggle("on", st.look === "plain");
+  // クラス名（すみれ・りす…）は美郷台の名簿のときだけ出す。見た目はどの園も選べる
+  const cute = st.look !== "plain";
+  document.body.classList.toggle("plain", !cute);
+  document.body.classList.toggle("noclass", !st.misato);
+  $("look-cute").classList.toggle("on", cute); $("look-plain").classList.toggle("on", !cute);
   const done = Object.values(st.mark).filter(m => m === "off").length;
   $("hint").textContent = st.sample
     ? "はじめに、下のボタンから園児名簿(.xlsx)を選んでください。一度読み込めば、このスマホが覚えています。"
@@ -222,6 +259,40 @@ function draw(){
   $("pick").innerHTML = names.map(n => `<option ${n===st.src?"selected":""}>${esc(n)}</option>`).join("");
   save();
 }
+
+// ===== 名簿の編集（入園・退園・進級） =====
+let editing = false, pendingDel = -1;
+// 編集した名簿を、名簿の切り替え用の保存にも反映する
+function syncRoster(){
+  ROSTER[st.src] = st.kids.map(k => [k.age, k.name]);
+  if (st.rosters) st.rosters = ROSTER;
+}
+$("edit").addEventListener("click", () => { editing = !editing; pendingDel = -1; draw(); });
+$("add").addEventListener("click", () => {
+  const name = $("new-name").value.trim();
+  if (!name){ say("名前を入れてください"); $("new-name").focus(); return; }
+  st.kids.push({name, age: +$("new-age").value});
+  $("new-name").value = ""; syncRoster(); draw();
+  say(`${name} を ${AGE[st.kids[st.kids.length - 1].age]} に追加しました`);
+});
+$("new-name").addEventListener("keydown", e => { if (e.key === "Enter") $("add").click(); });
+$("list").addEventListener("change", e => {
+  const t = e.target; if (!t.dataset.ageOf) return;
+  st.kids[+t.dataset.ageOf].age = +t.value; syncRoster(); draw();
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  const i = +b.dataset.del;
+  // 1回目は確認、2回目で削除
+  if (pendingDel !== i){ pendingDel = i; draw(); return; }
+  const name = st.kids[i].name;
+  st.kids.splice(i, 1);
+  // 休みのチェックを、番号がずれた分だけ付け直す
+  const mark = {};
+  for (const [j, m] of Object.entries(st.mark)){ const n = +j; if (n < i) mark[n] = m; else if (n > i) mark[n - 1] = m; }
+  st.mark = mark; pendingDel = -1; syncRoster(); draw();
+  say(`${name} を名簿から削除しました`);
+});
 
 // もう一度押すとチェックが外れる
 $("list").addEventListener("click", e => {
@@ -248,6 +319,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 // ===== 名簿の読み込み（「n歳児」の見出しの2列右に名前が縦に並ぶ形） =====
 let book = null;
+let FMT = ""; // 読んだ名簿の形（misato＝美郷台の形）
 function parseSheet(ws){
   const rows = XLSX.utils.sheet_to_json(ws, {header:1, blank:false, defval:null, raw:true});
   const isHead = v => typeof v === "string" && /^\s*[0-5]\s*歳児\s*$/.test(v);
@@ -264,10 +336,34 @@ function parseSheet(ws){
       kids.push({name: String(name).replace(/\u3000/g, " ").trim(), age});
     }
   }));
+  if (kids.length){ FMT = "misato"; return kids; }
+  const g = parseGakunen(rows); // 「学年」列がある形の名簿
+  if (g.length && !FMT) FMT = "gakunen";
+  return g;
+  return kids;
+}
+function parseGakunen(rows){
+  // 「学年」「名前」の見出しの下に、学年(0〜5)と名前が1行ずつ並ぶ形（例：CC公津の杜）
+  const kids = [];
+  rows.forEach((row, r) => (row || []).forEach((v, c) => {
+    if (typeof v !== "string" || v.trim() !== "学年") return;
+    if (String((row || [])[c + 1] ?? "").trim() !== "名前") return;
+    // 退園・転園児の表は数えない
+    if ((row || []).some(x => typeof x === "string" && x.includes("退園"))) return;
+    if ((rows[r - 1] || []).some(x => typeof x === "string" && x.includes("退園"))) return;
+    for (let i = r + 1; i < rows.length; i++){
+      const rr = rows[i] || [];
+      const name = rr[c + 1];
+      if (name == null || String(name).trim() === "") break;
+      const age = Number(rr[c]);
+      if (!Number.isInteger(age) || age < 0 || age > 5) continue;
+      kids.push({name: String(name).replace(/[　\s]+/g, " ").trim(), age});
+    }
+  }));
   return kids;
 }
 function loadBook(){
-  ROSTER = {};
+  ROSTER = {}; FMT = "";
   for (const n of book.SheetNames){
     const kids = parseSheet(book.Sheets[n]);
     if (kids.length) ROSTER[n.replace(/\u3000/g, " ")] = kids.map(k => [k.age, k.name]);
@@ -275,14 +371,16 @@ function loadBook(){
   st.rosters = ROSTER;
   const names = Object.keys(ROSTER);
   if (!names.length){ say("「〇歳児」の見出しがある名簿が見つかりませんでした"); return; }
-  const first = names.includes("R8 本園分園") ? "R8 本園分園" : names[0];
-  st.kids = fromRoster(first); st.src = first; st.sample = false; st.mark = {};
+  const month = `${new Date().getMonth() + 1}月`; // 月ごとのシートなら今月のシートを使う
+  const first = names.find(n => n.endsWith(month) && !n.includes("コピー")) || (names.includes("R8 本園分園") ? "R8 本園分園" : names[0]);
+  st.kids = fromRoster(first); st.src = first; st.sample = false; st.mark = {}; st.misato = FMT === "misato";
   draw(); window.scrollTo({top:0}); say(`名簿を読み込みました（${first}：${st.kids.length}人）`);
 }
 function loadSheet(name){
+  FMT = "";
   const kids = parseSheet(book.Sheets[name]);
   if (!kids.length){ say(`「${name}」に「〇歳児」の見出しが見つかりませんでした`); return; }
-  st.kids = kids; st.sample = false; st.src = name.replace(/\u3000/g, " "); st.mark = {};
+  st.kids = kids; st.sample = false; st.src = name.replace(/\u3000/g, " "); st.mark = {}; st.misato = FMT === "misato";
   draw(); window.scrollTo({top:0}); say(`${kids.length}人を読み込みました`);
 }
 async function onFile(e){
