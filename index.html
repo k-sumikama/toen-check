@@ -142,7 +142,7 @@ body.plain .first{border-radius:10px}
 </div>
 
 <script>
-// ===== 計算（整数演算。150 は 3,5,6,15,25 の最小公倍数なので誤差が出ない） =====
+// ===== 計算（整数演算なので誤差が出ない） =====
 const L = 150;
 function calc(c, small, care){
   const groups = [
@@ -157,7 +157,7 @@ function calc(c, small, care){
     g.tenths = Math.floor(g.n * 10 / g.ratio); // 表示用（小数第1位で切り捨て）
     tenths += g.tenths;
   }
-  const base = Math.floor((units + L - 1) / L); // 切り上げ
+  const base = Math.floor((tenths + 5) / 10); // 各区分を小数第1位で切り捨てた合計を四捨五入（3.2→3、3.5→4）
   return {groups, tenths, required: base + (care ? 1 : 0), care};
 }
 const fmt = t => Math.floor(t/10) + "." + (t%10);
