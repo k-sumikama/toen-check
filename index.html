@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,14 +23,7 @@
   --c3:#ffb38a; --c3s:#fff1e8; --c4:#a99bf0; --c4s:#f0edfd; --c5:#7ccf8a; --c5s:#eaf8ec;
   --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
-  --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
-  --ns:#3a3320; --c0s:#21313f; --c1s:#3a2228; --c2s:#3b2834; --c3s:#3a2c25; --c4s:#2c2a42; --c5s:#243527; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1b1f2b; --panel:#252a38; --fg:#eceaf4; --muted:#a3a1b4; --line:#343a4c;
-  --in:#5cc9a6; --in-ink:#14211c; --off:#f08fa0; --off-soft:#3a2830; --shadow:0 3px 0 rgba(0,0,0,.35);
-  --ns:#3a3320; --c0s:#21313f; --c1s:#3a2228; --c2s:#3b2834; --c3s:#3a2c25; --c4s:#2c2a42; --c5s:#243527; color-scheme:dark}
+:root{color-scheme:light} /* いつも明るい色で表示（Macやスマホのダークモードでも変えない） */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -92,6 +86,11 @@ summary{cursor:pointer;font-size:.9rem;color:var(--muted);font-weight:700}
 .addbtn{border:none;border-radius:10px;background:var(--in);color:var(--in-ink);font-weight:900;padding:6px 16px}
 .del{border:2px solid var(--off);background:var(--panel);color:var(--off);border-radius:99px;padding:4px 10px;font-size:.85rem;font-weight:900}
 .del.sure{background:var(--off);color:var(--panel)}
+.mv{border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;width:30px;height:30px;padding:0;font-size:.7rem;line-height:1}
+body.editing .row{gap:5px}
+body.editing .row .ava{display:none}
+.row select{max-width:74px}
+.row .del{padding:4px 8px}
 body.plain .editbtn,body.plain .editbox,body.plain .addbtn,body.plain .del{border-radius:8px}
 /* 見た目の切り替え */
 .top{justify-content:space-between;flex-wrap:wrap}
@@ -113,6 +112,29 @@ body.plain .need b{border-radius:10px;background:var(--bg);border:1px solid var(
 body.plain h1{letter-spacing:0}
 body.plain .first{border-radius:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* お休み一覧の印刷 */
+.printbtn{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px;font-weight:900;font-size:1rem;color:var(--fg)}
+body.plain .printbtn{border-radius:10px}
+#sheet{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important;color:#000!important}
+  .wrap,.foot{display:none!important}
+  #sheet{display:block;font-family:var(--round);color:#000;font-size:12pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #sheet h1{font-size:20pt;margin:0;letter-spacing:.05em}
+  #sheet .p-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px}
+  #sheet .p-date{font-size:13pt;font-weight:700}
+  #sheet .p-sum{font-size:12pt;font-weight:700;margin:0 0 12px}
+  #sheet .p-cls{border:1.5px solid #888;border-left:10px solid var(--pc);border-radius:6px;margin-bottom:10px;padding:6px 12px;break-inside:avoid}
+  #sheet .p-age{display:flex;justify-content:space-between;font-weight:900;font-size:13pt}
+  #sheet .p-age small{font-weight:700;font-size:11pt;color:#444}
+  #sheet ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+  #sheet li{font-size:13pt;font-weight:700;border-bottom:1px dotted #aaa;padding:2px 0}
+  #sheet li::before{content:"□ ";font-weight:500}
+  #sheet .p-none{margin:2px 0 0;color:#555;font-size:11pt}
+  #sheet pre{background:none;border:1px solid #aaa;border-radius:6px;font-size:11pt;margin-top:12px;padding:8px 12px;color:#000}
+  #sheet .p-memo{margin-top:12px;border:1px solid #aaa;border-radius:6px;height:28mm;padding:6px 12px;font-size:10pt;color:#555}
+}
 </style>
 
 <div class="wrap">
@@ -134,7 +156,7 @@ body.plain .first{border-radius:10px}
       <select id="new-age"><option value="0">0歳児</option><option value="1">1歳児</option><option value="2">2歳児</option><option value="3">3歳児</option><option value="4">4歳児</option><option value="5">5歳児</option></select>
       <button class="addbtn" id="add">追加</button>
     </div>
-    <p class="hint">やめた子は「削除」、クラスが変わる子は年齢を選び直してください。終わったら上の「編集を終わる」を押します。</p>
+    <p class="hint">やめた子は「削除」、クラスが変わる子は年齢を選び直し、順番は▲▼で入れ替えます。終わったら上の「編集を終わる」を押します。</p>
   </div>
 
   <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -143,6 +165,7 @@ body.plain .first{border-radius:10px}
     <h2>けいさん</h2>
     <pre id="report"></pre>
     <label><input type="checkbox" id="care"> 要配慮児がいる（+1）</label>
+    <button class="printbtn" id="print">🖨 お休み一覧を印刷</button>
     <div class="msg" id="msg" aria-live="polite"></div>
   </section>
 
@@ -157,6 +180,8 @@ body.plain .first{border-radius:10px}
     </div>
   </details>
 </div>
+
+<div id="sheet" aria-hidden="true"></div>
 
 <div class="foot">
   <div class="foot-in">
@@ -228,6 +253,7 @@ function draw(){
       h += `<div class="row ${m==="off"?"off":""}"><span class="ava">${ico(a)}</span><span class="name">${esc(k.name)}</span>` +
         (editing
           ? `<select data-age-of="${i}" aria-label="年齢">${AGE.map((t, n) => `<option value="${n}" ${n===k.age?"selected":""}>${t}</option>`).join("")}</select>` +
+            `<button class="mv" data-mv="${i}" data-d="-1" aria-label="上へ">▲</button><button class="mv" data-mv="${i}" data-d="1" aria-label="下へ">▼</button>` +
             `<button class="del ${pendingDel===i?"sure":""}" data-del="${i}">${pendingDel===i?"本当に削除":"削除"}</button>`
           : BOX.map(([s, t]) => `<button class="box ${m===s?"on":""}" data-i="${i}" data-s="${s}">${t}</button>`).join("")) + `</div>`;
     }
@@ -236,7 +262,7 @@ function draw(){
   $("list").innerHTML = h;
   $("edit").hidden = st.sample; $("editbox").hidden = !editing || st.sample;
   $("edit").textContent = editing ? "編集を終わる" : "名簿を編集（入園・退園・進級）";
-  $("edit").classList.toggle("on", editing);
+  $("edit").classList.toggle("on", editing); document.body.classList.toggle("editing", editing);
   // 休みでない子は全員登園として数える（自動）
   const c = [0,0,0,0,0,0];
   st.kids.forEach((k, i) => { if (st.mark[i] !== "off") c[k.age]++; });
@@ -294,6 +320,20 @@ $("list").addEventListener("click", e => {
   say(`${name} を名簿から削除しました`);
 });
 
+// ▲▼で同じクラスの中の順番を入れ替える
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-mv]"); if (!b) return;
+  const i = +b.dataset.mv, d = +b.dataset.d, age = st.kids[i].age;
+  let j = i + d;
+  while (j >= 0 && j < st.kids.length && st.kids[j].age !== age) j += d;
+  if (j < 0 || j >= st.kids.length) return;
+  [st.kids[i], st.kids[j]] = [st.kids[j], st.kids[i]];
+  const mi = st.mark[i], mj = st.mark[j];
+  delete st.mark[i]; delete st.mark[j];
+  if (mj) st.mark[i] = mj; if (mi) st.mark[j] = mi;
+  pendingDel = -1; syncRoster(); draw();
+});
+
 // もう一度押すとチェックが外れる
 $("list").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if (!b) return;
@@ -313,6 +353,26 @@ $("copy").addEventListener("click", () => {
   const text = $("report").textContent;
   const fail = () => { const r = document.createRange(); r.selectNodeContents($("report")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("report").scrollIntoView({block:"center"}); say("自動でコピーできませんでした。選択した文字をコピーしてください"); };
   try { navigator.clipboard.writeText(text).then(() => say("コピーしました。Slackに貼り付けてください"), fail); } catch(e){ fail(); }
+});
+// ===== お休み一覧の印刷（きょう休みの子をクラスごとに1枚にまとめる） =====
+$("print").addEventListener("click", () => {
+  if (st.sample){ say("先に園児名簿を読み込んでください"); return; }
+  const PC = ["#3a8fe0","#a8324e","#ec6fa5","#f58b4c","#8a76e6","#4cb85f"];
+  const d = new Date();
+  const date = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`;
+  const off = st.kids.filter((k, i) => st.mark[i] === "off").length;
+  let h = `<div class="p-head"><h1>お休み一覧</h1><span class="p-date">${date}</span></div>` +
+    `<p class="p-sum">休み ${off}人 ／ 登園 ${st.kids.length - off}人（全${st.kids.length}人）</p>`;
+  for (let a = 0; a <= 5; a++){
+    const all = st.kids.map((k, i) => [k, i]).filter(([k]) => k.age === a);
+    if (!all.length) continue;
+    const list = all.filter(([, i]) => st.mark[i] === "off").map(([k]) => k.name);
+    h += `<section class="p-cls" style="--pc:${PC[a]}"><div class="p-age"><span>${AGE[a]}${st.misato ? ` <small>${CLS[a]}</small>` : ""}</span><span>休み ${list.length}人</span></div>` +
+      (list.length ? `<ul>${list.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="p-none">お休みなし</p>`) + `</section>`;
+  }
+  h += `<pre>${esc($("report").textContent)}</pre><div class="p-memo">メモ</div>`;
+  $("sheet").innerHTML = h;
+  window.print();
 });
 let tm; function say(m){ $("msg").textContent = m; clearTimeout(tm); tm = setTimeout(() => $("msg").textContent = "", 3500); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
