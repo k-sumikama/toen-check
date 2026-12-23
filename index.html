@@ -363,7 +363,7 @@ $("reset").addEventListener("click", () => { st.mark = {}; st.care = false; draw
 
 // ===== コピー =====
 $("copy").addEventListener("click", () => {
-  const text = "【お休み】\n" + $("offlist").textContent + "\n\n" + $("report").textContent;
+  const text = $("report").textContent;
   const fail = () => { const r = document.createRange(); r.selectNodeContents($("report")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("report").scrollIntoView({block:"center"}); say("自動でコピーできませんでした。選択した文字をコピーしてください"); };
   try { navigator.clipboard.writeText(text).then(() => say("コピーしました。Slackに貼り付けてください"), fail); } catch(e){ fail(); }
 });
