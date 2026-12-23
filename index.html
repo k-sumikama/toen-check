@@ -116,23 +116,6 @@ body.plain .first{border-radius:10px}
 .printbtn{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px;font-weight:900;font-size:1rem;color:var(--fg)}
 body.plain .printbtn{border-radius:10px}
 #sheet{display:none}
-/* 給食の設定 */
-.ky-list{display:flex;flex-direction:column;gap:2px}
-.ky-age{font-weight:900;margin:8px 0 2px}
-.ky-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dotted var(--line)}
-.ky-row .nm{flex:1 1 100%;font-weight:700}
-.ky-row select,.ky-row input[type=text]{font:inherit;font-size:.85rem;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:3px 6px}
-.ky-row input[type=text]{width:7.5em}
-.ky-row label{display:inline-flex;align-items:center;gap:3px;font-size:.85rem}
-/* 給食表用の人数 */
-.kbox{display:flex;flex-direction:column;gap:8px}
-.krow{display:flex;align-items:center;gap:10px}
-.krow .kl{flex:none;font-weight:900;width:3em}
-.krow .kn{flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:4px 2px}
-.krow .kn span{display:flex;flex-direction:column;font-weight:900;font-size:1.05rem;line-height:1.2}
-.krow .kn small{font-size:.62rem;color:var(--muted);font-weight:700}
-.kcopy{flex:none;border:none;border-radius:99px;background:var(--in);color:var(--in-ink);font-weight:900;font-size:.85rem;padding:9px 12px}
-body.plain .kcopy,body.plain .krow .kn{border-radius:8px}
 @media print{
   @page{size:A4;margin:14mm}
   html,body{background:#fff!important;color:#000!important}
@@ -151,18 +134,6 @@ body.plain .kcopy,body.plain .krow .kn{border-radius:8px}
   #sheet .p-none{margin:2px 0 0;color:#555;font-size:11pt}
   #sheet pre{background:none;border:1px solid #aaa;border-radius:6px;font-size:11pt;margin-top:12px;padding:8px 12px;color:#000}
   #sheet .p-memo{margin-top:12px;border:1px solid #aaa;border-radius:6px;height:28mm;padding:6px 12px;font-size:10pt;color:#555}
-  /* 給食管理表 */
-  #sheet table.k{width:100%;border-collapse:collapse;font-size:10.5pt;table-layout:fixed}
-  #sheet table.k th,#sheet table.k td{border:1px solid #000;padding:4px 5px;vertical-align:top;text-align:left}
-  #sheet table.k th{background:#f1f1f1;font-weight:900;text-align:center}
-  #sheet table.k td.n{text-align:center}
-  #sheet table.k td.n b{display:block;font-size:15pt;line-height:1.2}
-  #sheet table.k td.n small{display:block;font-size:9pt;line-height:1.35}
-  #sheet .k-h{font-size:17pt;font-weight:900;margin:0 0 6px;display:flex;justify-content:space-between;align-items:flex-end}
-  #sheet .k-h span{font-size:11pt;font-weight:700}
-  #sheet .k-t{font-weight:900;font-size:11pt;margin:10px 0 3px}
-  #sheet .k-menu{border:1px solid #000;height:14mm;padding:3px 6px;font-size:9pt;color:#555;margin-bottom:8px}
-  #sheet .k-note{font-size:8.5pt;color:#555;margin-top:6px}
 }
 </style>
 
@@ -200,23 +171,8 @@ body.plain .kcopy,body.plain .krow .kn{border-radius:8px}
     <pre id="report"></pre>
     <label><input type="checkbox" id="care"> 要配慮児がいる（+1）</label>
     <button class="printbtn" id="print">🖨 お休み一覧を印刷</button>
-    <button class="printbtn" id="kprint">🖨 給食管理表を印刷</button>
     <div class="msg" id="msg" aria-live="polite"></div>
   </section>
-
-  <section class="calc">
-    <h2>給食表の人数</h2>
-    <div class="kbox" id="kbox"></div>
-    <span class="hint">「コピー」を押して、給食管理表の0歳児の人数のマスを選んで貼り付けると、0〜5歳と合計が横に入ります。</span>
-  </section>
-
-  <details id="kyset">
-    <summary>給食の設定（本園・分園／離乳食・きざみ／アレルギー／麦茶）</summary>
-    <div class="set">
-      <span class="hint">給食管理表に自動で入れるための設定です。最初に1回だけ入れておけば、毎日その日の登園に合わせて表ができます（このスマホだけに保存されます）。</span>
-      <div class="ky-list" id="kylist"></div>
-    </div>
-  </details>
 
   <details id="settings">
     <summary>設定（名簿の更新・小規模・リセット）</summary>
@@ -325,7 +281,6 @@ function draw(){
   }
   $("offlist").textContent = offs.length ? offs.join("\n") : "お休みの子はいません";
   $("offbox").hidden = st.sample;
-  drawKbox();
   $("need").textContent = r.required;
   $("care").checked = st.care; $("small").checked = st.small;
   // クラス名（すみれ・りす…）は美郷台の名簿のときだけ出す。見た目はどの園も選べる
@@ -429,118 +384,6 @@ $("print").addEventListener("click", () => {
       (list.length ? `<ul>${list.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="p-none">お休みなし</p>`) + `</section>`;
   }
   h += `<pre>${esc($("report").textContent)}</pre><div class="p-memo">メモ</div>`;
-  $("sheet").innerHTML = h;
-  window.print();
-});
-// ===== 給食表の人数（本園・分園ごとに0〜5歳と合計。コピーしてスプシに貼る） =====
-// 名簿に「分園」だけのシート（例：R8 分園）があれば、そこにいる子は分園として数える
-function branchOf(name){
-  for (const [n, list] of Object.entries(ROSTER))
-    if (/分園/.test(n) && !/本園/.test(n) && list.some(([, nm]) => nm === name)) return "分園";
-  return "本園";
-}
-function kCounts(){
-  const out = {};
-  st.kids.forEach((k, i) => {
-    if (st.mark[i] === "off") return;
-    const b = branchOf(k.name);
-    (out[b] = out[b] || [0,0,0,0,0,0])[k.age]++;
-  });
-  const order = ["本園", "分園"].filter(b => out[b]);
-  return order.map(b => [b, out[b].concat(out[b].reduce((x, y) => x + y, 0))]);
-}
-function drawKbox(){
-  const rows = kCounts();
-  $("kbox").parentElement.hidden = st.sample;
-  $("kbox").innerHTML = rows.map(([b, n]) =>
-    `<div class="krow"><span class="kl">${rows.length > 1 ? b : "人数"}</span><span class="kn">` +
-    n.map((v, a) => `<span>${v}<small>${a < 6 ? a + "歳" : "合計"}</small></span>`).join("") +
-    `</span><button class="kcopy" data-kb="${b}">コピー</button></div>`).join("") || `<span class="hint">登園している子がいません</span>`;
-}
-$("kbox").addEventListener("click", e => {
-  const b = e.target.closest("button[data-kb]"); if (!b) return;
-  const row = kCounts().find(([n]) => n === b.dataset.kb); if (!row) return;
-  const text = row[1].join("\t"); // タブ区切り：スプシに貼ると横のマスに1つずつ入る
-  const ok = () => say(`${row[0]}の人数をコピーしました。給食管理表の0歳児のマスに貼り付けてください`);
-  try { navigator.clipboard.writeText(text).then(ok, () => say("コピーできませんでした")); } catch(err){ say("コピーできませんでした"); }
-});
-// ===== 給食管理表（その日の登園人数・離乳食・アレルギー・麦茶を自動で入れて印刷） =====
-// 子どもごとの設定は名前で覚える：{本分:"本"|"分", 食:""|"中"|"後"|"刻", 茶:true, ア:"卵"}
-if (!st.kyu) st.kyu = {};
-// 名簿に「分園」だけのシート（例：R8 分園）があれば、そこにいる子は分園にする
-function autoBranch(name){
-  for (const [n, list] of Object.entries(ROSTER))
-    if (/分園/.test(n) && !/本園/.test(n) && list.some(([, nm]) => nm === name)) return "分";
-  return "本";
-}
-const kyOf = name => Object.assign({本分: autoBranch(name), 食:"", 茶:false, ア:""}, st.kyu[name] || {});
-const FOOD = [["","普通"],["中","離乳 中期"],["後","離乳 後期"],["刻","きざみ"]];
-function drawKy(){
-  let h = "";
-  for (let a = 0; a <= 5; a++){
-    const list = st.kids.filter(k => k.age === a);
-    if (!list.length) continue;
-    h += `<div class="ky-age">${AGE[a]}</div>`;
-    for (const k of list){
-      const c = kyOf(k.name), n = esc(k.name);
-      h += `<div class="ky-row"><span class="nm">${n}</span>` +
-        `<select data-ky="${n}" data-f="本分"><option value="本" ${c.本分==="本"?"selected":""}>本園</option><option value="分" ${c.本分==="分"?"selected":""}>分園</option></select>` +
-        `<select data-ky="${n}" data-f="食">${FOOD.map(([v, t]) => `<option value="${v}" ${c.食===v?"selected":""}>${t}</option>`).join("")}</select>` +
-        `<label><input type="checkbox" data-ky="${n}" data-f="茶" ${c.茶?"checked":""}>麦茶</label>` +
-        `<input type="text" data-ky="${n}" data-f="ア" value="${esc(c.ア)}" placeholder="アレルギー">` + `</div>`;
-    }
-  }
-  $("kylist").innerHTML = h || `<span class="hint">先に園児名簿を読み込んでください。</span>`;
-}
-function setKy(e){
-  const t = e.target, name = t.dataset.ky; if (!name) return;
-  const c = kyOf(name);
-  c[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value.trim();
-  st.kyu[name] = c; save();
-}
-$("kylist").addEventListener("change", setKy);
-$("kyset").addEventListener("toggle", () => { if ($("kyset").open) drawKy(); });
-
-$("kprint").addEventListener("click", () => {
-  if (st.sample){ say("先に園児名簿を読み込んでください"); return; }
-  const d = new Date();
-  const date = `${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`;
-  const here = st.kids.filter((k, i) => st.mark[i] !== "off").map(k => Object.assign({}, k, kyOf(k.name)));
-  const both = here.some(k => k.本分 === "分") && here.some(k => k.本分 === "本");
-  const rows = both ? [["本園", k => k.本分 === "本"], ["分園", k => k.本分 === "分"], ["合計", () => true]]
-                    : [[here.some(k => k.本分 === "分") ? "分園" : "本園", () => true]];
-  // 1マス：人数（アレルギー児は数に入れず「＋名前」で書く）と、離乳・きざみの内訳
-  const cell = list => {
-    const al = list.filter(k => k.ア), nm = list.filter(k => !k.ア);
-    const wean = nm.filter(k => k.食 === "中" || k.食 === "後").length, kz = nm.filter(k => k.食 === "刻").length;
-    const sub = [];
-    if (wean) sub.push(`離乳 ${wean}`);
-    if (wean || kz) sub.push(`普通 ${nm.length - wean - kz}`);
-    if (kz) sub.push(`きざみ ${kz}`);
-    if (al.length) sub.push("＋" + al.map(k => esc(k.name.split(" ").pop())).join("、"));
-    return `<td class="n"><b>${nm.length}</b>${sub.map(t => `<small>${t}</small>`).join("")}</td>`;
-  };
-  let h = `<div class="k-h">給食管理表<span>${date}</span></div><div class="k-menu">（献立）</div>`;
-  h += `<table class="k"><tr><th style="width:12%">登園人数</th>${AGE.map(t => `<th>${t}</th>`).join("")}<th>合計</th></tr>`;
-  for (const [label, f] of rows){
-    const list = here.filter(f);
-    h += `<tr><th>${label}</th>` + [0,1,2,3,4,5].map(a => cell(list.filter(k => k.age === a))).join("") + cell(list) + `</tr>`;
-  }
-  h += `</table><div class="k-note">数字はアレルギー児をのぞいた人数です。アレルギー児は「＋名前」で書いています（休みの子は入りません）。</div>`;
-  // 麦茶
-  const tea = here.filter(k => k.茶).map(k => esc(k.name));
-  h += `<div class="k-t">麦茶</div><table class="k"><tr><td>${tea.join("、") || "なし"}</td></tr></table>`;
-  // アレルギー児（登録した子は全員のせ、休みの子には（休み））
-  const als = st.kids.map((k, i) => Object.assign({off: st.mark[i] === "off"}, k, kyOf(k.name))).filter(k => k.ア);
-  h += `<div class="k-t">アレルギー児</div><table class="k"><tr><th style="width:34%">なまえ</th><th style="width:26%">アレルゲン</th><th>取り分け</th><th>調理担当</th></tr>` +
-    (als.length ? als.map(k => `<tr><td>${esc(k.name)}（${k.age}）${k.off ? "　<b>休み</b>" : ""}</td><td>${esc(k.ア)}</td><td></td><td></td></tr>`).join("")
-                : `<tr><td colspan="4">なし</td></tr>`) + `</table>`;
-  // 離乳食・きざみ食（その日に来ている子）
-  const names = (b, f) => here.filter(k => (b === "" || k.本分 === b) && k.食 === f).map(k => esc(k.name.split(" ").pop())).join("、");
-  const bs = both ? [["本園", "本"], ["分園", "分"]] : [["", ""]];
-  h += `<div class="k-t">離乳食・きざみ食（名前）</div><table class="k">` +
-    bs.map(([l, b]) => `<tr><th style="width:12%">${l || "名前"}</th><td>中期：${names(b, "中")}</td><td>後期：${names(b, "後")}</td><td>きざみ：${names(b, "刻")}</td></tr>`).join("") + `</table>`;
-  h += `<div class="k-t">アレルギー食配膳職員</div><table class="k"><tr><td style="height:12mm">アレルギー：</td></tr></table>`;
   $("sheet").innerHTML = h;
   window.print();
 });
